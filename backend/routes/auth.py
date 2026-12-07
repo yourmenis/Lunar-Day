@@ -80,13 +80,13 @@ def register():
         cursor = db.cursor(dictionary=True)
 
         # ตรวจสอบ Username ซ้ำ
-        check_sql = "SELECT Username FROM User WHERE Username = %s"
+        check_sql = "SELECT Username FROM user WHERE Username = %s"
         cursor.execute(check_sql, (username,))
         if cursor.fetchone():
             return jsonify({"status":"error","error_code":"R1","msg": "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว"}), 400
 
         # ตรวจสอบ email ซ้ำ
-        check_sql = "SELECT Email FROM User WHERE Email = %s"
+        check_sql = "SELECT Email FROM user WHERE Email = %s"
         cursor.execute(check_sql, (email,))
         if cursor.fetchone():
             return jsonify({"status":"error","error_code":"R7","msg": "อีเมลนี้ถูกใช้แล้ว กรุณาระบุอีเมลใหม่"}), 400
@@ -94,7 +94,7 @@ def register():
         consent_value = 1 if consent else 0
 
             # บันทึกข้อมูล
-        sql = "INSERT INTO User (Username, Password, Name, LastName, Birthday, Email, Is_Consent) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+        sql = "INSERT INTO user (Username, Password, Name, LastName, Birthday, Email, Is_Consent) VALUES (%s, %s, %s, %s, %s, %s, %s)"
         values = (username, hashed_pw, name, lastname, birthday_obj, email, consent_value)
 
         cursor.execute(sql, values)
@@ -139,7 +139,7 @@ def login():
         cursor = db.cursor(dictionary=True)
 
         # ค้นหาผู้ใช้จากชื่อผู้ใช้
-        sql = "SELECT * FROM User WHERE Username = %s"
+        sql = "SELECT * FROM user WHERE Username = %s"
         cursor.execute(sql, (username,))
         user = cursor.fetchone()
         
@@ -236,7 +236,7 @@ def forgot_password():
 
         # ค้นหาอีเมลในระบบ
         cursor.execute(
-            "SELECT UserID FROM User WHERE Email = %s",
+            "SELECT UserID FROM user WHERE Email = %s",
             (email,)
         )
         user = cursor.fetchone()
@@ -251,7 +251,7 @@ def forgot_password():
         # บันทึก OTP และเวลาหมดอายุ
         cursor.execute(
             """
-            UPDATE User
+            UPDATE user
             SET ResetOTP = %s, OTPExpireTime = %s
             WHERE UserID = %s
             """,
@@ -355,7 +355,7 @@ def verify_otp():
         cursor.execute(
             """
             SELECT UserID, OTPExpireTime 
-            FROM User 
+            FROM user 
             WHERE Email = %s AND ResetOTP = %s
             """,
             (email, otp),
@@ -424,7 +424,7 @@ def reset_password():
         cursor.execute(
             """
             SELECT UserID, OTPExpireTime 
-            FROM User 
+            FROM user 
             WHERE Email = %s AND ResetOTP = %s
             """,
             (email, otp),
@@ -444,7 +444,7 @@ def reset_password():
         #  อัปเดตรหัสผ่าน และเคลียร์ค่า OTP ทิ้ง
         cursor.execute(
             """
-            UPDATE User 
+            UPDATE user 
             SET Password = %s, ResetOTP = NULL, OTPExpireTime = NULL
             WHERE Email = %s
             """,

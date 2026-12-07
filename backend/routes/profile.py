@@ -54,7 +54,7 @@ def get_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P9",
+                    "error_code": "P8",
                     "msg": "เกิดข้อผิดพลาดในการบันทึกข้อมูล "
                     "กรุณาลองใหม่อีกครั้ง",
                 }
@@ -67,7 +67,7 @@ def get_profile():
 
         sql = """
             SELECT Username, Name, LastName, Birthday, Email, Profile_Image
-            FROM User
+            FROM user
             WHERE UserID = %s
         """
         cursor.execute(sql, (user_id,))
@@ -87,7 +87,7 @@ def get_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P11",
+                    "error_code": "P10",
                     "msg": "ไม่พบข้อมูลผู้ใช้",
                 }
             ),
@@ -100,7 +100,7 @@ def get_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P9",
+                    "error_code": "P8",
                     "msg": "เกิดข้อผิดพลาดในการดึงข้อมูลจากฐานข้อมูล "
                     "กรุณาลองใหม่อีกครั้ง",
                 }
@@ -114,7 +114,7 @@ def get_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P10",
+                    "error_code": "P9",
                     "msg": "เกิดข้อผิดพลาดของระบบ กรุณาลองใหม่อีกครั้ง",
                 }
             ),
@@ -143,7 +143,7 @@ def update_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P9",
+                    "error_code": "P8",
                     "msg": "เกิดข้อผิดพลาดในการบันทึกข้อมูล "
                     "กรุณาลองใหม่อีกครั้ง",
                 }
@@ -163,7 +163,7 @@ def update_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P5",
+                    "error_code": "P4",
                     "msg": "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วนก่อนทำการบันทึก",
                 }
             ),
@@ -174,7 +174,7 @@ def update_profile():
         cursor = db.cursor(dictionary=True)
 
         cursor.execute(
-            "SELECT UserID FROM User WHERE Username = %s AND UserID != %s",
+            "SELECT UserID FROM user WHERE Username = %s AND UserID != %s",
             (username, user_id),
         )
         if cursor.fetchone():
@@ -194,7 +194,7 @@ def update_profile():
                 jsonify(
                     {
                         "status": "error",
-                        "error_code": "P7",
+                        "error_code": "P6",
                         "msg": "ชื่อผู้ใช้งานต้องมีความยาวไม่เกิน 32 ตัวอักษร",
                     }
                 ),
@@ -206,7 +206,7 @@ def update_profile():
                 jsonify(
                     {
                         "status": "error",
-                        "error_code": "P6",
+                        "error_code": "P5",
                         "msg": "ห้ามมีช่องว่างระหว่างชื่อผู้ใช้งาน",
                     }
                 ),
@@ -235,7 +235,7 @@ def update_profile():
                     jsonify(
                         {
                             "status": "error",
-                            "error_code": "P8",
+                            "error_code": "P7",
                             "msg": "ผู้ใช้งานต้องมีอายุตั้งแต่ 13 ปีขึ้นไป",
                         }
                     ),
@@ -271,7 +271,7 @@ def update_profile():
                     jsonify(
                         {
                             "status": "error",
-                            "error_code": "P4",
+                            "error_code": "P3",
                             "msg": "ขนาดไฟล์เกินขีดจำกัด "
                             "กรุณาอัปโหลดไฟล์ขนาดไม่เกิน 10 MB",
                         }
@@ -299,7 +299,7 @@ def update_profile():
         old_profile_image = None
         if profile_img_name:
             cursor.execute(
-                "SELECT Profile_Image FROM User WHERE UserID = %s",
+                "SELECT Profile_Image FROM user WHERE UserID = %s",
                 (user_id,),
             )
             user_record = cursor.fetchone()
@@ -326,7 +326,7 @@ def update_profile():
             params.append(profile_img_name)
 
         params.append(user_id)
-        sql = f"UPDATE User SET {', '.join(updates)} WHERE UserID=%s"
+        sql = f"UPDATE user SET {', '.join(updates)} WHERE UserID=%s"
         cursor.execute(sql, params)
         db.commit()
 
@@ -355,7 +355,7 @@ def update_profile():
             jsonify(
                 {
                     "status": "error",
-                    "error_code": "P9",
+                    "error_code": "P8",
                     "msg": "เกิดข้อผิดพลาดในการบันทึกข้อมูล "
                     "กรุณาลองใหม่อีกครั้ง",
                 }
@@ -432,7 +432,7 @@ def delete_account():
 
         # 1. เช็ครหัสผ่านก่อนว่าตรงกับในฐานข้อมูลไหม
         cursor.execute(
-            "SELECT Password, Profile_Image FROM User WHERE UserID = %s",
+            "SELECT Password, Profile_Image FROM user WHERE UserID = %s",
             (user_id,),
         )
         user = cursor.fetchone()
@@ -455,29 +455,26 @@ def delete_account():
 
         # 1.1 ดึงรายชื่อรูปภาพประวัติการวิเคราะห์ทั้งหมดของผู้ใช้คนนี้ออกมา
         cursor.execute(
-            "SELECT Image_Path FROM Risk_Assessment WHERE UserID = %s",
+            "SELECT Image_Path FROM risk_assessment WHERE UserID = %s",
             (user_id,),
         )
         assessment_records = cursor.fetchall()
-        logger.info(
-            f"เจอประวัติการวิเคราะห์ทั้งหมด: {len(assessment_records)} รายการ"
-        )
 
         # 2. ถ้ารหัสถูก ค่อยทำการลบข้อมูลใน Database
         cursor.execute(
-            "INSERT INTO TokenBlacklist (JTI, UserID, ExpiresAt_TK) "
+            "INSERT INTO tokenblacklist (JTI, UserID, ExpiresAt_TK) "
             "VALUES (%s, %s, FROM_UNIXTIME(%s))",
             (jti, user_id, exp_timestamp),
         )
 
         cursor.execute(
-            "DELETE FROM Risk_Assessment WHERE UserID = %s", (user_id,)
+            "DELETE FROM risk_assessment WHERE UserID = %s", (user_id,)
         )
         cursor.execute(
-            "DELETE FROM User WHERE UserID = %s", (user_id,)
+            "DELETE FROM user WHERE UserID = %s", (user_id,)
         )
         cursor.execute(
-            "DELETE FROM TokenBlacklist WHERE ExpiresAt_TK < NOW()"
+            "DELETE FROM tokenblacklist WHERE ExpiresAt_TK < NOW()"
         )
 
         db.commit()
@@ -531,7 +528,7 @@ def delete_account():
             jsonify(
                 {
                     "status": "success",
-                    "msg": "ลบบัญชีผู้ใช้งานและข้อมูลทั้งหมดเรียบร้อยแล้ว",
+                    "msg": "ลบบัญชีผู้ใช้งานเรียบร้อยแล้ว",
                 }
             ),
             200,
@@ -601,13 +598,13 @@ def logout():
         cursor = db.cursor()
 
         cursor.execute(
-            "INSERT INTO TokenBlacklist (JTI, UserID, ExpiresAt_TK) "
+            "INSERT INTO tokenblacklist (JTI, UserID, ExpiresAt_TK) "
             "VALUES (%s, %s, FROM_UNIXTIME(%s))",
             (jti, user_id, exp_timestamp),
         )
 
         cursor.execute(
-            "DELETE FROM TokenBlacklist WHERE ExpiresAt_TK < NOW()"
+            "DELETE FROM tokenblacklist WHERE ExpiresAt_TK < NOW()"
         )
         db.commit()
         return (
