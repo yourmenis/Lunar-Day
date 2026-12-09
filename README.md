@@ -267,7 +267,6 @@ cd Lunar-Day
 - `backend/Dockerfile`
 - `frontend/Dockerfile`
 
-หากไฟล์ SQL Dump หรือไฟล์ AI Model ไม่ได้อยู่ใน Repository ให้ดาวน์โหลดจากแหล่งที่ผู้พัฒนาเตรียมไว้ และวางในตำแหน่งตามโครงสร้างโปรเจกต์
 
 ### 3. ตั้งค่า Environment Variables
 
@@ -308,7 +307,7 @@ cd Lunar-Day
 เปิด PowerShell ที่โฟลเดอร์หลักของโปรเจกต์ แล้วคัดลอกไฟล์ตัวอย่างเพื่อสร้างไฟล์ .env.docker
 
 ```powershell
-Copy-Item .env.docker.example .env.docker
+Copy-Item .env.example .env.docker
 ```
 
 เปิดไฟล์ `.env.docker` แล้วกำหนดค่าตามตัวอย่างต่อไปนี้
