@@ -249,9 +249,9 @@ docker compose version
 
 ### 1. ดาวน์โหลดโปรเจกต์
 
-เปิด PowerShell แล้วใช้คำสั่ง
+เปิด Terminal แล้วใช้คำสั่ง
 
-```powershell
+```Terminal
 git clone https://github.com/yourmenis/Lunar-Day.git
 cd Lunar-Day
 ```
