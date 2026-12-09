@@ -64,7 +64,7 @@ def check_if_token_revoked(jwt_header, jwt_payload):
     try:
         # ตรวจสอบใน TokenBlacklist
         cursor.execute(
-            "SELECT TokenID FROM TokenBlacklist WHERE JTI = %s", (jti,)
+            "SELECT TokenID FROM tokenblacklist WHERE JTI = %s", (jti,)
         )
         token = cursor.fetchone()
         if token:
@@ -72,7 +72,7 @@ def check_if_token_revoked(jwt_header, jwt_payload):
 
         # ตรวจสอบว่าผู้ใช้ยังมีตัวตนในระบบหรือไม่
         cursor.execute(
-            "SELECT UserID FROM User WHERE UserID = %s",
+            "SELECT UserID FROM user WHERE UserID = %s",
             (current_user_id,),
         )
         user = cursor.fetchone()
