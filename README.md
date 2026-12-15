@@ -252,7 +252,7 @@ docker compose version
 เปิด Terminal แล้วใช้คำสั่ง
 
 ```Terminal
-git clone https://github.com/yourmenis/Lunar-Day.git
+git clone https://github.com/ComSciThammasatU-CSAR/2569-1-cs403-final-submission-68-2_70_ojs-s2.git
 cd Lunar-Day
 ```
 
@@ -484,8 +484,12 @@ docker compose --env-file .env.docker ps
 
 Cloudflare Tunnel ใช้สำหรับเปิดช่องทางเชื่อมต่อจากอินเทอร์เน็ตมายัง Backend โดยไม่จำเป็นต้องเปิด Port ของ Backend สู่สาธารณะโดยตรง
 
-1. ติดตั้ง Cloudflare Tunnel (`cloudflared`) บนเครื่องที่ใช้รัน Backend
-2. เปิด PowerShell และรันคำสั่ง
+1. ติดตั้ง Cloudflare Tunnel 
+
+```powershell
+winget install --id Cloudflare.cloudflared --exact
+```
+2. เปิด Cloudflare Tunnel
 
 ```powershell
 cloudflared tunnel --url http://localhost:5000
